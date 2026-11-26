@@ -125,6 +125,12 @@ toolbarspring {
 /* The padding lived on the body too. */
 .urlbarView:not(:has(> .urlbarView-body-outer)) > .urlbarView-results {
 	padding: var(--gnome-menu-padding) calc(var(--gnome-menu-padding) + 2px) !important;
+	/* Without Nova the list is sized past the view by the row gutter and ruled
+	 * off from the input, so the rows stuck out of the popover on the right. */
+	box-sizing: border-box !important;
+	width: 100% !important;
+	margin-inline: 0 !important;
+	border-top: 0 !important;
 }
 
 .urlbarView-body-outer {
