@@ -23,7 +23,7 @@ jobs:
         run: firefox --headless --createprofile test
 
       - name: Test 1 - Run a web installer as in README
-        run: curl -s -o- https://raw.githubusercontent.com/rafaelmardojai/firefox-gnome-theme/master/scripts/install-by-curl.sh | bash
+        run: curl -fsSL https://raw.githubusercontent.com/simmmmm/firefox-gnome-theme/master/scripts/install-by-curl.sh | bash
 
       - name: Teardown 1
         run: rm -rf ls "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox"
