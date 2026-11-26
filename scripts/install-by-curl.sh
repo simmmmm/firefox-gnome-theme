@@ -9,9 +9,9 @@ set -e
 REPO="${REPO:-simmmmm/firefox-gnome-theme}"
 BRANCH="${BRANCH:-master}"
 
-TMPDIR=$(mktemp -d)
-trap 'rm -rf "$TMPDIR"' EXIT
+WORKDIR=$(mktemp -d)
+trap 'rm -rf "$WORKDIR"' EXIT
 
-curl -fsSL "https://github.com/$REPO/tarball/$BRANCH" | tar -xz -C "$TMPDIR" --strip-components=1
+curl -fsSL "https://github.com/$REPO/tarball/$BRANCH" | tar -xz -C "$WORKDIR" --strip-components=1
 
-bash "$TMPDIR/scripts/auto-install.sh"
+bash "$WORKDIR/scripts/auto-install.sh"
