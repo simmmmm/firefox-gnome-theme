@@ -24,24 +24,19 @@ firefoxInstallationPaths=(
     
 )
 
-installScript="./scripts/install.sh"
-folderArg=""
+installScript="$(cd "$(dirname "$0")" && pwd)/install.sh"
 foldersFoundCount=0
 
-eval "chmod +x ${installScript}"
-
 for folder in "${firefoxInstallationPaths[@]}"; do
-    if [ -d "$folder" ]; then
-    echo Firefox installation folder found
-
-    folderArg=" -f \"$folder\""
-    eval ${installScript}${folderArg}   
-    foldersFoundCount+=1
-
+    if [ -f "$folder/profiles.ini" ]; then
+        bash "$installScript" -f "$folder"
+        foldersFoundCount=$((foldersFoundCount + 1))
     fi
-
 done
 
-if [ $foldersFoundCount = 0 ];then
-    echo No firefox folder found ;
-    fi
+if [ $foldersFoundCount = 0 ]; then
+    echo "No Firefox folder found."
+    exit 1
+fi
+
+echo "Restart Firefox to see the theme."

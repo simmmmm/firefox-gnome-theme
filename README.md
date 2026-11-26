@@ -46,14 +46,16 @@ The most friendly way to get this theme is using the **Add Water** app.
 
 ## One command install with curl
 
-To install this theme, you can run this command, which uses *curl* to download a script that will also download the latest released version of the theme (not the master version) and run the **auto-install** script for you.
+One command downloads the theme and installs it in every Firefox profile it finds (package, Flatpak, Snap, LibreWolf, Floorp, Waterfox). It takes the `master` branch as it is, so a fix is there as soon as it lands. Run it again to update, then restart Firefox.
 
 > [!WARNING]
 > Always be careful when running scripts from the Internet.
 
 ```sh
-curl -s -o- https://raw.githubusercontent.com/rafaelmardojai/firefox-gnome-theme/master/scripts/install-by-curl.sh | bash
+curl -fsSL https://raw.githubusercontent.com/simmmmm/firefox-gnome-theme/master/scripts/install-by-curl.sh | bash
 ```
+
+If `userChrome.css` or `userContent.css` still imports another theme, that import is removed and the old file is kept next to it as `.bak`.
 
 ## Installation scripts
 
@@ -64,7 +66,7 @@ First you need to grab a fresh copy of the theme repository by cloning it with g
 1. Clone this repo and enter folder:
 
 	```sh
-	git clone https://github.com/rafaelmardojai/firefox-gnome-theme.git
+	git clone https://github.com/simmmmm/firefox-gnome-theme.git
 	cd firefox-gnome-theme
 	```
 2. Checkout a git branch or tag if needed, otherwise use `master` and ignore this step.
@@ -87,7 +89,7 @@ You can execute it by running:
 
 ### Manual install script
 
-This script will only install the theme into the profiles found in the default Firefox folder `~/.mozilla/firefox/`. The script accepts various flags to change its behavior.
+This script will only install the theme into the profiles found in the default Firefox folder `~/.config/mozilla/firefox/`. The script accepts various flags to change its behavior.
 
 Here are some examples of how to use it:
 
@@ -145,7 +147,7 @@ git checkout v$(firefox --version | cut -d ' ' -f 3 | cut -d '.' -f 1) # Using F
 5. Clone this repo to a subdirectory:
 
     ```sh
-    git clone https://github.com/rafaelmardojai/firefox-gnome-theme.git
+    git clone https://github.com/simmmmm/firefox-gnome-theme.git
     ```
 
 6. Create single-line user CSS files if non-existent or empty (at least one line is needed for `sed`):

@@ -1,20 +1,17 @@
 #!/usr/bin/env bash
 
-VERSION=$(curl --silent "https://api.github.com/repos/rafaelmardojai/firefox-gnome-theme/releases/latest" | grep tag_name | cut -d'"' -f4)
-FILENAME=firefox-gnome-theme-$VERSION.tar.gz
+# Download the theme and install it in every Firefox profile found.
+# This takes the branch as it is, not the latest release, so a fix is there
+# as soon as it lands.
 
-(
+set -e
 
-cd $(mktemp -d) || exit 1
-mkdir firefox-gnome-theme
-cd firefox-gnome-theme
+REPO="${REPO:-simmmmm/firefox-gnome-theme}"
+BRANCH="${BRANCH:-master}"
 
-curl -LJo $FILENAME https://github.com/rafaelmardojai/firefox-gnome-theme/tarball/$VERSION
+TMPDIR=$(mktemp -d)
+trap 'rm -rf "$TMPDIR"' EXIT
 
-tar -xzf $FILENAME --strip-components=1
+curl -fsSL "https://github.com/$REPO/tarball/$BRANCH" | tar -xz -C "$TMPDIR" --strip-components=1
 
-chmod +x scripts/auto-install.sh
-
-./scripts/auto-install.sh
-
-)
+bash "$TMPDIR/scripts/auto-install.sh"

@@ -38,6 +38,27 @@ function _sed(){
   sed "$@"
 }
 
+# Make this theme's import the first line of a user CSS file.
+#
+# Any other line importing a `userChrome.css`/`userContent.css` is the entry
+# point of another theme, or an older copy of this one. Two themes stacked give
+# a broken UI, so those lines go; the rest of the file is kept.
+function setImport(){
+	local FILE="$1"
+	local PATTERN="@import .*/$FILE"
+
+	if [ -f "$FILE" ] && grep -E "$PATTERN" "$FILE" | grep -qv "\"firefox-gnome-theme/"; then
+		cp "$FILE" "$FILE.bak"
+		echo "Removed another theme's import from $FILE, the old file is kept as $FILE.bak" >&2
+	fi
+
+	{
+		echo "@import \"firefox-gnome-theme/$FILE\";"
+		[ -f "$FILE" ] && grep -vE "$PATTERN" "$FILE" | grep -v '^[[:space:]]*$'
+	} > tmpfile
+	mv tmpfile "$FILE"
+}
+
 function saveProfile(){
 	local PROFILE_PATH="$1"
 
@@ -46,44 +67,15 @@ function saveProfile(){
 	mkdir -p chrome
 	cd chrome || { echo "FAIL, couldn't create chrome dir in $PWD, please check if there's something else named 'chrome'."; exit 1; }
 
-	# Copy theme repo inside
-	echo "Copying repo in $PWD" >&2
-	[ -e ./firefox-gnome-theme ] || mkdir firefox-gnome-theme
-	cp -fR "$THEMEDIRECTORY/." "$PWD/firefox-gnome-theme/" || { echo "FAIL, couldn't copy to $PWD/chrome, please check if there's something named 'chrome' or 'chrome/firefox-gnome-theme', that is not a dir."; exit 1; }
+	# Copy the theme inside, without the files only the repo needs.
+	echo "Copying theme in $PWD" >&2
+	mkdir -p firefox-gnome-theme
+	tar -C "$THEMEDIRECTORY" --exclude=.git --exclude=.github --exclude=screenshot.png -cf - . \
+		| tar -xf - -C firefox-gnome-theme \
+		|| { echo "FAIL, couldn't copy to $PWD/firefox-gnome-theme, please check if there's something with that name that is not a dir."; exit 1; }
 
-	# Create single-line user CSS files if non-existent or empty.
-	if [ -s userChrome.css ]; then
-		# Remove older theme imports
-		_sed 's/@import "firefox-gnome-theme.*.//g' userChrome.css | _sed '/^\s*$/d' > tmpfile && mv tmpfile userChrome.css
-		echo >> userChrome.css
-	else
-		echo >> userChrome.css
-	fi
-
-	# Import this theme at the beginning of the CSS files.
-	_sed -i '1s/^/@import "firefox-gnome-theme\/userChrome.css";\n/' userChrome.css
-
-	# Check if the import was set correctly
-	if ! cat userChrome.css | grep "firefox-gnome-theme" > /dev/null; then
-		echo "Unable to add the main import in 'userChrome.css', it needs to be set manually." >&2
-	fi
-
-	# Create single-line user content CSS files if non-existent or empty. (userContent)
-	if [ -s userContent.css ]; then
-		# Remove older theme imports
-		_sed 's/@import "firefox-gnome-theme.*.//g' userContent.css | _sed '/^\s*$/d' > tmpfile1 && mv tmpfile1 userContent.css
-		echo >> userContent.css
-	else
-		echo >> userContent.css
-	fi
-
-	# Import this theme at the beginning of the CSS files. (userContent)
-	_sed -i '1s/^/@import "firefox-gnome-theme\/userContent.css";\n/' userContent.css
-
-	# Check if the import was set correctly (userContent)
-	if ! cat userContent.css | grep "firefox-gnome-theme" > /dev/null; then
-		echo "Unable to add the main import in 'userContent.css', it needs to be set manually." >&2
-	fi
+	setImport userChrome.css
+	setImport userContent.css
 
 	cd ..
 
@@ -100,7 +92,7 @@ function saveProfile(){
 	done < <(grep "user_pref" chrome/firefox-gnome-theme/configuration/user.js | cut -d'"' -f 2)
 
 	if [ ! -f "user.js" ]; then
-		mv chrome/firefox-gnome-theme/configuration/user.js .
+		cp chrome/firefox-gnome-theme/configuration/user.js .
 	else
 		cp user.js user.js.bak
 		OLDIFS=$IFS
