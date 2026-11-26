@@ -21,6 +21,11 @@
 
 #urlbar {
 	--urlbar-height: var(--gnome-entry-height);
+	/* Without Nova the input grows past the URL bar while the view is open.
+	 * The view is anchored to the input, so it sat lower and wider than the
+	 * URL bar. */
+	--urlbar-input-growth-open-inline: 0px !important;
+	--urlbar-input-growth-open-block: 0px !important;
 }
 
 #urlbar-container {
@@ -95,7 +100,7 @@ toolbarspring {
 .urlbarView {
 	background: transparent !important;
 	color: var(--gnome-window-color) !important;
-	margin: 12px 0 0 0 !important;
+	margin: 6px 0 0 0 !important;
     position: absolute !important;
 	width: 100% !important;
 	/* 157 pads the top for its joint background. With overflow: clip that
